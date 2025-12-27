@@ -2,3 +2,4 @@ go.mod
 main
 .env
 go.sum
+.vscode
