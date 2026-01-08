@@ -3,3 +3,5 @@ main
 .env
 go.sum
 .vscode
+.sandbox
+.DS_store

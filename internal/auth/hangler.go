@@ -2,6 +2,7 @@ package auth
 
 import (
 	"backend/configs"
+	"backend/pkg/resp"
 	"fmt"
 	"net/http"
 )
@@ -16,6 +17,7 @@ type AuthHandlerDeps struct {
 type AuthHandler struct {
 	*configs.Config
 }
+
 func NewAuthHandler(router *http.ServeMux, deps AuthHandlerDeps) {
 	handler := &AuthHandler{
 		Config: deps.Config,
@@ -31,11 +33,13 @@ func (handler *AuthHandler) Login() http.HandlerFunc {
 		// Выводим лог в консоль
 		fmt.Println("Получен запрос на /auth/login")
 
-		// Устанавливаем заголовок, чтобы сказать браузеру, что это текст
-		w.Header().Set("Content-Type", "text/plain")
+		// Пишем ответ клиенту
+		data := LoginPesponse{
+			Token:   "123",
+			Message: "Hello from Login",
+		}
+		resp.Json(w, data, http.StatusCreated)
 
-		// Пишем ответ клиенту (в браузер)
-		fmt.Fprintln(w, "Hello from Login!")
 	}
 }
 

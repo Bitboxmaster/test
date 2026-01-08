@@ -7,6 +7,7 @@ import (
 
 	"github.com/joho/godotenv"
 )
+
 type Config struct {
 	Db   DbConfig
 	Auth AuthConfig
@@ -17,6 +18,7 @@ type DbConfig struct {
 type AuthConfig struct {
 	Secret string
 }
+
 func LoadConfig() *Config {
 	wd, _ := os.Getwd()
 	log.Println("WD:", wd)

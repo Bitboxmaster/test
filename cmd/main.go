@@ -3,8 +3,11 @@ package main
 import (
 	"backend/configs"
 	"backend/internal/auth"
+	"context"
 	"fmt"
 	"net/http"
+	"os"
+	"os/signal"
 )
 
 func main() {
@@ -20,6 +23,14 @@ func main() {
 		Addr:    ":8081",
 		Handler: router,
 	}
+	ch := make(chan os.Signal, 1)
+	signal.Notify(ch, os.Interrupt)
 	fmt.Println("Server is listening: 8081")
-	server.ListenAndServe()
+	go server.ListenAndServe()
+
+	<-ch
+	if err := server.Shutdown(context.Background()); err != nil {
+		fmt.Println("Ошибка:", err)
+	}
+	fmt.Println("\nДевочки, вы упали")
 }
