@@ -3,6 +3,7 @@ package auth
 import (
 	"backend/configs"
 	"backend/pkg/resp"
+	"encoding/json"
 	"fmt"
 	"net/http"
 )
@@ -28,6 +29,14 @@ func NewAuthHandler(router *http.ServeMux, deps AuthHandlerDeps) {
 }
 func (handler *AuthHandler) Login() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		//Боди чтение
+		var payload LoginRequest
+		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+    		resp.Json(w, "invalid request", http.StatusBadRequest)
+     		return
+		}
+		fmt.Println(payload)
+
 		//вывод секрета
 		fmt.Println(handler.Config.Auth.Secret + " секрет")
 		// Выводим лог в консоль
