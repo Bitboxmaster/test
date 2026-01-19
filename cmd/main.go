@@ -18,7 +18,6 @@ func main() {
 		Config: conf,
 	})
 	//ебанный форк затер строку, какого хера
-	// /auth/
 	server := http.Server{
 		Addr:    ":8081",
 		Handler: router,
@@ -33,4 +32,5 @@ func main() {
 		fmt.Println("Ошибка:", err)
 	}
 	fmt.Println("\nДевочки, вы упали")
+
 }

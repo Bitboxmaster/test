@@ -2,8 +2,8 @@ package auth
 
 import (
 	"backend/configs"
+	"backend/pkg/request"
 	"backend/pkg/resp"
-	"encoding/json"
 	"fmt"
 	"net/http"
 )
@@ -29,13 +29,12 @@ func NewAuthHandler(router *http.ServeMux, deps AuthHandlerDeps) {
 }
 func (handler *AuthHandler) Login() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		//Боди чтение
-		var payload LoginRequest
-		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
-    		resp.Json(w, "invalid request", http.StatusBadRequest)
-     		return
+		//Боди чтениe
+		body, err := request.HandleBody[LoginRequest](&w, r)
+		if err != nil {
+			return
 		}
-		fmt.Println(payload)
+		fmt.Printf("%+v\n", *body)
 
 		//вывод секрета
 		fmt.Println(handler.Config.Auth.Secret + " секрет")
@@ -43,10 +42,11 @@ func (handler *AuthHandler) Login() http.HandlerFunc {
 		fmt.Println("Получен запрос на /auth/login")
 
 		// Пишем ответ клиенту
-		data := LoginPesponse{
-			Token:   "123",
+		data := LoginResponse{
+			Token:   handler.Config.Auth.Secret, // token
 			Message: "Hello from Login",
 		}
+
 		resp.Json(w, data, http.StatusCreated)
 
 	}
@@ -54,13 +54,23 @@ func (handler *AuthHandler) Login() http.HandlerFunc {
 
 func (handler *AuthHandler) Register() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		// 1. Выводим лог в консоль
+		//Боди чтениe
+		body, err := request.HandleBody[RegisterRequest](&w, r)
+		if err != nil {
+			return
+		}
+		fmt.Printf("%+v\n", *body)
+
+		//вывод секрета
+		fmt.Println(handler.Config.Auth.Secret + " секрет")
+		// Выводим лог в консоль
 		fmt.Println("Получен запрос на /auth/register")
 
-		// 2. Устанавливаем заголовок, чтобы сказать браузеру, что это текст
-		w.Header().Set("Content-Type", "text/plain")
-
-		// 3. Пишем ответ клиенту (в браузер)
-		fmt.Fprintln(w, "Hello from Register!")
+		// Пишем ответ клиенту
+		data := LoginResponse{
+			Token:   handler.Config.Auth.Secret, // token
+			Message: "Hello from Login",
+		}
+		resp.Json(w, data, http.StatusCreated)
 	}
 }
