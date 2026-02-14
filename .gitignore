@@ -6,3 +6,5 @@ go.sum
 .sandbox
 .DS_store
 .DS_Store 12-56-20-302
+/postgres-data
+/.env

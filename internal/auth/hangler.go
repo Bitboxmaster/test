@@ -27,6 +27,7 @@ func NewAuthHandler(router *http.ServeMux, deps AuthHandlerDeps) {
 	router.HandleFunc("POST /auth/register", handler.Register())
 
 }
+
 func (handler *AuthHandler) Login() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		//Боди чтениe
@@ -48,7 +49,6 @@ func (handler *AuthHandler) Login() http.HandlerFunc {
 		}
 
 		resp.Json(w, data, http.StatusCreated)
-
 	}
 }
 

@@ -3,6 +3,8 @@ package main
 import (
 	"backend/configs"
 	"backend/internal/auth"
+	"backend/internal/link"
+	"backend/pkg/db"
 	"context"
 	"fmt"
 	"net/http"
@@ -12,11 +14,21 @@ import (
 
 func main() {
 	conf := configs.LoadConfig()
-	fmt.Printf("%+v\n", conf)
+	db := db.NewDb(conf)
+	fmt.Printf("%+v\n", *conf)
 	router := http.NewServeMux()
+	// repo
+	linkRepository := link.NewLinkRepository(link.LinkRepositoryDeps{
+		Database: db,
+	})
 	auth.NewAuthHandler(router, auth.AuthHandlerDeps{
 		Config: conf,
 	})
+
+	link.NewLinkHandler(router, link.LinkHandlerDeps{
+		LinkRepository: linkRepository,
+	})
+
 	//ебанный форк затер строку, какого хера
 	server := http.Server{
 		Addr:    ":8081",
