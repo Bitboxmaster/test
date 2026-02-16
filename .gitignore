@@ -8,3 +8,4 @@ go.sum
 .DS_Store 12-56-20-302
 /postgres-data
 /.env
+/contest
