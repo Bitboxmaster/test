@@ -5,8 +5,11 @@ import (
 	"backend/internal/auth"
 	"backend/internal/link"
 	"backend/pkg/db"
+	"backend/pkg/middleware"
+	"backend/pkg/request"
 	"context"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"os/signal"
@@ -29,20 +32,24 @@ func main() {
 		LinkRepository: linkRepository,
 	})
 
+	stack := middleware.Chain(
+		middleware.Logging,
+		middleware.CORS,
+	)
+
 	//ебанный форк затер строку, какого хера
 	server := http.Server{
 		Addr:    ":8081",
-		Handler: router,
+		Handler: stack(router),
 	}
 	ch := make(chan os.Signal, 1)
 	signal.Notify(ch, os.Interrupt)
-	fmt.Println("Server is listening: 8081")
+	log.Printf("Server is listening: 8081\n\n")
 	go server.ListenAndServe()
 
 	<-ch
 	if err := server.Shutdown(context.Background()); err != nil {
 		fmt.Println("Ошибка:", err)
 	}
-	fmt.Println("\nДевочки, вы упали")
-
+	request.Shutdown("Девочки, вы упали")
 }

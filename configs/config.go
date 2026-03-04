@@ -1,6 +1,7 @@
 package configs
 
 import (
+	"fmt"
 	"log"
 	"os"
 	"strings"
@@ -35,7 +36,13 @@ func LoadConfig() *Config {
 	} else {
 		log.Println("Loaded env file:", envFile)
 	}
-	dsn := os.Getenv("DSN")
+
+	dsn := fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=5432 sslmode=disable",
+		os.Getenv("DB_HOST"),
+		os.Getenv("DB_USER"),
+		os.Getenv("PG_PASSWORD"),
+		os.Getenv("DB_NAME"),
+	)
 	token := os.Getenv("TOKEN")
 	if token == "" {
 		log.Println("TOKEN is empty, check env path")

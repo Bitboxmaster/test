@@ -21,7 +21,7 @@ func NewLinkRepository(deps LinkRepositoryDeps) *LinkRepository {
 func (repo *LinkRepository) Create(link *Link) (*Link, error) {
 	result := repo.Database.DB.Create(link)
 	if result.Error != nil {
-		panic(result.Error)
+		return nil, result.Error
 	}
 	return link, nil
 }
