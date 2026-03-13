@@ -2,6 +2,8 @@ package main
 
 import (
 	"backend/internal/link"
+	"backend/internal/myuser"
+	"fmt"
 	"os"
 
 	"github.com/joho/godotenv"
@@ -14,9 +16,17 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	db, err := gorm.Open(postgres.Open(os.Getenv("DSN")), &gorm.Config{})
+	dsn := fmt.Sprintf(
+		"host=%s user=%s password=%s dbname=%s port=5432 sslmode=disable",
+		os.Getenv("DB_HOST"),
+		os.Getenv("DB_USER"),
+		os.Getenv("PG_PASSWORD"),
+		os.Getenv("DB_NAME"),
+	)
+
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
 		panic(err)
 	}
-	db.AutoMigrate(&link.Link{})
+	db.AutoMigrate(&link.Link{}, &myuser.User{})
 }

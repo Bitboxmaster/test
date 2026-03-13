@@ -4,6 +4,7 @@ import (
 	"backend/configs"
 	"backend/internal/auth"
 	"backend/internal/link"
+	"backend/internal/myuser"
 	"backend/pkg/db"
 	"backend/pkg/middleware"
 	"backend/pkg/request"
@@ -13,6 +14,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"time"
 )
 
 func main() {
@@ -24,14 +26,19 @@ func main() {
 	linkRepository := link.NewLinkRepository(link.LinkRepositoryDeps{
 		Database: db,
 	})
+	myuserRepo := myuser.NewUserRepo(db)
+	//Services
+	authService := auth.NewAuthService(myuserRepo)
+	//Handler
 	auth.NewAuthHandler(router, auth.AuthHandlerDeps{
-		Config: conf,
+		Config:      conf,
+		AuthService: authService,
 	})
 
 	link.NewLinkHandler(router, link.LinkHandlerDeps{
 		LinkRepository: linkRepository,
 	})
-
+	//middleware
 	stack := middleware.Chain(
 		middleware.Logging,
 		middleware.CORS,
@@ -48,8 +55,10 @@ func main() {
 	go server.ListenAndServe()
 
 	<-ch
-	if err := server.Shutdown(context.Background()); err != nil {
-		fmt.Println("Ошибка:", err)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if err := server.Shutdown(ctx); err != nil {
+		fmt.Println("Ошибка при shutdown:", err)
 	}
 	request.Shutdown("Девочки, вы упали")
 }
