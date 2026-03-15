@@ -2,6 +2,7 @@ package auth
 
 import (
 	"backend/configs"
+	"backend/pkg/jwt"
 	"backend/pkg/request"
 	"backend/pkg/resp"
 	"fmt"
@@ -39,6 +40,17 @@ func (handler *AuthHandler) Login() http.HandlerFunc {
 			return
 		}
 		fmt.Printf("%+v\n", *body)
+		email, err := handler.AuthService.Login(body.Email, body.Password)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusUnauthorized)
+			return
+		}
+		token, err := jwt.NewJWT(handler.Config.Auth.Secret).Create(email)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		fmt.Println(email, err)
 
 		//вывод секрета
 		fmt.Println(handler.Config.Auth.Secret + " секрет")
@@ -47,7 +59,7 @@ func (handler *AuthHandler) Login() http.HandlerFunc {
 
 		// Пишем ответ клиенту
 		data := LoginResponse{
-			Token:   handler.Config.Auth.Secret, // token
+			Token:   token,
 			Message: "Hello from Login",
 		}
 
@@ -63,16 +75,20 @@ func (handler *AuthHandler) Register() http.HandlerFunc {
 			return
 		}
 		//fmt.Printf("%+v\n", *body)
-		handler.AuthService.Register(body.Email, body.Password, body.Name)
-
-		//вывод секрета
-		//fmt.Println(handler.Config.Auth.Secret + " секрет")
-		// Выводим лог в консоль
-		//fmt.Println("Получен запрос на /auth/register")
+		email, err := handler.AuthService.Register(body.Email, body.Password, body.Name)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusUnauthorized)
+			return
+		}
+		token, err := jwt.NewJWT(handler.Config.Auth.Secret).Create(email)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 
 		// Пишем ответ клиенту
 		data := LoginResponse{
-			Token:   handler.Config.Auth.Secret, // token
+			Token:   token, // token
 			Message: "Hello from Login",
 		}
 		resp.Json(w, data, http.StatusCreated)

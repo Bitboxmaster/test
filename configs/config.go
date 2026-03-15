@@ -43,13 +43,13 @@ func LoadConfig() *Config {
 		os.Getenv("PG_PASSWORD"),
 		os.Getenv("DB_NAME"),
 	)
-	token := os.Getenv("TOKEN")
-	if token == "" {
-		log.Println("TOKEN is empty, check env path")
+	secret := os.Getenv("SECRET")
+	if secret == "" {
+		log.Println("SECRET is empty, check env path")
 	}
 
 	return &Config{
 		Db:   DbConfig{Dsn: dsn},
-		Auth: AuthConfig{Secret: token},
+		Auth: AuthConfig{Secret: secret},
 	}
 }
