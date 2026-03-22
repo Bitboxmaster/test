@@ -39,7 +39,7 @@ func (handler *AuthHandler) Login() http.HandlerFunc {
 		if err != nil {
 			return
 		}
-		fmt.Printf("%+v\n", *body)
+		//fmt.Printf("%+v\n", *body)
 		email, err := handler.AuthService.Login(body.Email, body.Password)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusUnauthorized)
@@ -51,11 +51,6 @@ func (handler *AuthHandler) Login() http.HandlerFunc {
 			return
 		}
 		fmt.Println(email, err)
-
-		//вывод секрета
-		fmt.Println(handler.Config.Auth.Secret + " секрет")
-		// Выводим лог в консоль
-		fmt.Println("Получен запрос на /auth/login")
 
 		// Пишем ответ клиенту
 		data := LoginResponse{
