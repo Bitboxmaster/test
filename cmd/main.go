@@ -6,6 +6,7 @@ import (
 	"backend/internal/link"
 	"backend/internal/myuser"
 	"backend/pkg/db"
+	"backend/pkg/jwt"
 	"backend/pkg/middleware"
 	"backend/pkg/request"
 	"context"
@@ -29,6 +30,7 @@ func main() {
 	myuserRepo := myuser.NewUserRepo(db)
 	//Services
 	authService := auth.NewAuthService(myuserRepo)
+	jwtService := jwt.NewJWT(conf.Auth.Secret)
 	//Handler
 	auth.NewAuthHandler(router, auth.AuthHandlerDeps{
 		Config:      conf,
@@ -37,6 +39,7 @@ func main() {
 
 	link.NewLinkHandler(router, link.LinkHandlerDeps{
 		LinkRepository: linkRepository,
+		JWTService:     jwtService,
 	})
 	//middleware
 	stack := middleware.Chain(
@@ -44,7 +47,6 @@ func main() {
 		middleware.CORS,
 	)
 
-	//ебанный форк затер строку, какого хера
 	server := http.Server{
 		Addr:    ":8081",
 		Handler: stack(router),

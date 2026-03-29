@@ -1,6 +1,7 @@
 package link
 
 import (
+	"backend/pkg/jwt"
 	"backend/pkg/middleware"
 	"backend/pkg/request"
 	"backend/pkg/resp"
@@ -12,6 +13,7 @@ import (
 
 type LinkHandlerDeps struct {
 	LinkRepository *LinkRepository
+	JWTService     *jwt.JWT
 }
 type LinkHandler struct {
 	LinkRepository *LinkRepository
@@ -21,9 +23,10 @@ func NewLinkHandler(router *http.ServeMux, deps LinkHandlerDeps) {
 	handler := &LinkHandler{
 		LinkRepository: deps.LinkRepository,
 	}
+	authed := middleware.IsAuthed(deps.JWTService)
 	router.HandleFunc("POST /link", handler.Create())
-	router.Handle("PATCH /link/{id}", middleware.IsAuthed(handler.Update()))
-	router.Handle("DELETE /link/{id}", middleware.IsAuthed(handler.Delete()))
+	router.Handle("PATCH /link/{id}", authed(handler.Update()))
+	router.Handle("DELETE /link/{id}", authed(handler.Delete()))
 	router.HandleFunc("GET /{hash}", handler.GoTo())
 }
 
@@ -53,6 +56,12 @@ func (handler *LinkHandler) Create() http.HandlerFunc {
 
 func (handler *LinkHandler) Update() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		// _, ok := r.Context().Value(middleware.ContextEmailKey).(string) //email check
+		// if !ok {
+		// 	http.Error(w, auth.ErrConvertSTR, http.StatusUnauthorized)
+		// 	return
+		// }
+
 		body, err := request.HandleBody[LinkUpdateRequest](&w, r)
 		if err != nil {
 			return
